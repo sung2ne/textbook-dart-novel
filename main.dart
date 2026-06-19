@@ -1,36 +1,33 @@
-class Temperature {
-  double _celsius;
+class Vector {
+  final double x;
+  final double y;
+  final double z;
 
-  Temperature.celsius(this._celsius);
+  const Vector(this.x, this.y, this.z);
 
-  Temperature.fahrenheit(double fahrenheit)
-      : _celsius = (fahrenheit - 32) * 5 / 9;
+  // 2D 벡터를 만들 때 z는 0으로 고정
+  const Vector.xy(double x, double y) : this(x, y, 0);
 
-  Temperature.kelvin(double kelvin)
-      : _celsius = kelvin - 273.15;
+  // 원점 벡터
+  const Vector.zero() : this(0, 0, 0);
 
-  double get celsius => _celsius;
-  double get fahrenheit => _celsius * 9 / 5 + 32;
-  double get kelvin => _celsius + 273.15;
-
-  bool get isBoiling => _celsius >= 100;
-  bool get isFreezing => _celsius <= 0;
+  // 단위 벡터
+  const Vector.unitX() : this(1, 0, 0);
+  const Vector.unitY() : this(0, 1, 0);
+  const Vector.unitZ() : this(0, 0, 1);
 
   @override
-  String toString() {
-    return '${_celsius.toStringAsFixed(1)}°C';
-  }
+  String toString() => 'Vector($x, $y, $z)';
 }
 
 void main() {
-  var boiling = Temperature.celsius(100);
-  print(boiling);                    // 100.0°C
-  print('화씨: ${boiling.fahrenheit}');   // 212.0
-  print('끓는점?: ${boiling.isBoiling}'); // true
+  var v1 = Vector(1, 2, 3);
+  var v2 = Vector.xy(3, 4);
+  var v3 = Vector.zero();
+  var ux = Vector.unitX();
 
-  var bodyTemp = Temperature.fahrenheit(98.6);
-  print('체온: $bodyTemp');           // 37.0°C
-
-  var absolute = Temperature.kelvin(0);
-  print('절대영도: $absolute');       // -273.1°C
+  print(v1); // Vector(1.0, 2.0, 3.0)
+  print(v2); // Vector(3.0, 4.0, 0.0)
+  print(v3); // Vector(0.0, 0.0, 0.0)
+  print(ux); // Vector(1.0, 0.0, 0.0)
 }

@@ -1,24 +1,19 @@
-mixin A {
-  String greet() => 'A의 인사';
-}
-
-mixin B {
-  String greet() => 'B의 인사';
-}
-
-mixin C {
-  String greet() => 'C의 인사';
-}
-
-class MyClass with A, B, C {
-  // greet()는 마지막 C의 것이 적용됨
-}
-
-class AnotherClass with C, B, A {
-  // greet()는 마지막 A의 것이 적용됨
-}
+enum Direction { north, south, east, west }
 
 void main() {
-  print(MyClass().greet());      // C의 인사
-  print(AnotherClass().greet()); // A의 인사
+  // 이름으로 찾기
+  var dir = Direction.values.byName('north');
+  print(dir); // Direction.north
+
+  // 인덱스로 찾기
+  var second = Direction.values[1];
+  print(second); // Direction.south
+
+  // 비교
+  print(Direction.north == Direction.north); // true
+  print(Direction.north.index < Direction.east.index); // true
+
+  // Set으로 사용
+  var allowed = {Direction.north, Direction.east};
+  print(allowed.contains(Direction.south)); // false
 }

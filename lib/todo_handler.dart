@@ -1,5 +1,6 @@
 
 import 'command.dart';
+import 'exceptions.dart';
 import 'todo_repository.dart';
 
 String handleCommand(Command command, TodoRepository repo) {
@@ -13,8 +14,12 @@ String handleCommand(Command command, TodoRepository repo) {
 }
 
 String _handleAdd(String title, TodoRepository repo) {
-  final todo = repo.add(title);
-  return '[${todo.id}] ${todo.title} — 추가되었습니다.';
+  try {
+    final todo = repo.add(title);
+    return '[${todo.id}] ${todo.title} — 추가되었습니다.';
+  } on InvalidInputException catch (e) {
+    return e.toString();
+  }
 }
 
 String _handleList(TodoRepository repo) {
@@ -24,18 +29,27 @@ String _handleList(TodoRepository repo) {
 }
 
 String _handleDone(int id, TodoRepository repo) {
-  if (id <= 0) return '올바른 ID를 입력하세요.';
-  final success = repo.toggleDone(id);
-  if (!success) return '[$id] — 해당 할 일을 찾을 수 없습니다.';
-  final todo = repo.getById(id)!;
-  final state = todo.isDone ? '완료 처리' : '미완료로 복원';
-  return '[${todo.id}] ${todo.title} — $state했습니다.';
+  try {
+    repo.toggleDone(id);
+    final todo = repo.getById(id);
+    final state = todo.isDone ? '완료 처리' : '미완료로 복원';
+    return '[${todo.id}] ${todo.title} — $state했습니다.';
+  } on TodoNotFoundException catch (e) {
+    return e.toString();
+  } on InvalidInputException catch (e) {
+    return e.toString();
+  }
 }
 
 String _handleDelete(int id, TodoRepository repo) {
-  if (id <= 0) return '올바른 ID를 입력하세요.';
-  final todo = repo.getById(id);
-  if (todo == null) return '[$id] — 해당 할 일을 찾을 수 없습니다.';
-  repo.delete(id);
-  return '[${todo.id}] ${todo.title} — 삭제했습니다.';
+  try {
+    final todo = repo.getById(id);
+    final title = todo.title;
+    repo.delete(id);
+    return '[$id] $title — 삭제했습니다.';
+  } on TodoNotFoundException catch (e) {
+    return e.toString();
+  } on InvalidInputException catch (e) {
+    return e.toString();
+  }
 }

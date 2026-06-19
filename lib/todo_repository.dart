@@ -1,4 +1,5 @@
 
+import 'exceptions.dart';
 import 'todo.dart';
 
 class TodoRepository {
@@ -7,18 +8,22 @@ class TodoRepository {
 
   List<Todo> getAll() => List.unmodifiable(_todos);
 
-  Todo? getById(int id) {
+  Todo getById(int id) {
     try {
       return _todos.firstWhere((t) => t.id == id);
     } on StateError {
-      return null;
+      throw TodoNotFoundException(id);
     }
   }
 
   Todo add(String title) {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) {
+      throw InvalidInputException('할 일 내용을 입력하세요.');
+    }
     final todo = Todo(
       id: _nextId++,
-      title: title,
+      title: trimmed,
       createdAt: DateTime.now(),
     );
     _todos.add(todo);
@@ -26,15 +31,16 @@ class TodoRepository {
   }
 
   bool toggleDone(int id) {
-    final todo = getById(id);
-    if (todo == null) return false;
+    if (id <= 0) throw InvalidInputException('ID는 1 이상이어야 합니다.');
+    final todo = getById(id);   // TodoNotFoundException 던질 수 있음
     todo.isDone = !todo.isDone;
     return true;
   }
 
   bool delete(int id) {
+    if (id <= 0) throw InvalidInputException('ID는 1 이상이어야 합니다.');
+    getById(id);   // 존재 확인 — 없으면 TodoNotFoundException
     final index = _todos.indexWhere((t) => t.id == id);
-    if (index == -1) return false;
     _todos.removeAt(index);
     return true;
   }

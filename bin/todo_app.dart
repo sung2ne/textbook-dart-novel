@@ -14,14 +14,17 @@ Future<void> main() async {
   final savedTodos = await service.load();
   repo.loadAll(savedTodos);
 
-  print('할 일 관리 앱에 오신 것을 환영합니다.');
+  print('=================================');
+  print('  할 일 관리 CLI 앱');
+  print('=================================');
   print('명령어: add <내용> | list | done <id> | delete <id> | exit');
   print('');
 
-  // 사용자 입력 루프
   while (true) {
     stdout.write('> ');
     final input = stdin.readLineSync() ?? '';
+
+    if (input.trim().isEmpty) continue;
 
     final command = parseCommand(input);
     if (command == null) {
@@ -31,7 +34,7 @@ Future<void> main() async {
 
     if (command is ExitCommand) {
       await service.save(repo.getAll().toList());
-      print('저장 후 종료합니다.');
+      print('저장 후 종료합니다. 안녕히 가세요.');
       break;
     }
 

@@ -1,33 +1,30 @@
-class Vector {
-  final double x;
-  final double y;
-  final double z;
+class LivingThing {
+  bool alive = true;
+  void grow() => print('성장합니다.');
+}
 
-  const Vector(this.x, this.y, this.z);
+class Animal extends LivingThing {
+  String name;
+  Animal(this.name);
+  void breathe() => print('$name이(가) 호흡합니다.');
+}
 
-  // 2D 벡터를 만들 때 z는 0으로 고정
-  const Vector.xy(double x, double y) : this(x, y, 0);
+class Mammal extends Animal {
+  Mammal(String name) : super(name);
+  void nurture() => print('$name이(가) 새끼를 돌봅니다.');
+}
 
-  // 원점 벡터
-  const Vector.zero() : this(0, 0, 0);
-
-  // 단위 벡터
-  const Vector.unitX() : this(1, 0, 0);
-  const Vector.unitY() : this(0, 1, 0);
-  const Vector.unitZ() : this(0, 0, 1);
-
-  @override
-  String toString() => 'Vector($x, $y, $z)';
+class Human extends Mammal {
+  String language;
+  Human(String name, this.language) : super(name);
+  void speak() => print('$name이(가) $language로 말합니다.');
 }
 
 void main() {
-  var v1 = Vector(1, 2, 3);
-  var v2 = Vector.xy(3, 4);
-  var v3 = Vector.zero();
-  var ux = Vector.unitX();
-
-  print(v1); // Vector(1.0, 2.0, 3.0)
-  print(v2); // Vector(3.0, 4.0, 0.0)
-  print(v3); // Vector(0.0, 0.0, 0.0)
-  print(ux); // Vector(1.0, 0.0, 0.0)
+  var human = Human('홍길동', '한국어');
+  human.grow();     // LivingThing에서
+  human.breathe();  // Animal에서
+  human.nurture();  // Mammal에서
+  human.speak();    // Human에서
+  print(human.alive); // LivingThing에서
 }
